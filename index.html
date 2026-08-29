@@ -20,7 +20,6 @@
     --shadow-inset: inset 0 1px 0 rgba(255,255,255,0.65), inset 0 -1px 0 rgba(22,35,42,0.04);
     --surface-grad: linear-gradient(180deg, #ffffff 0%, var(--surface) 60%, var(--surface-2) 100%);
     --bg-grad: radial-gradient(1100px 560px at 12% -8%, #fffdf8 0%, transparent 55%), radial-gradient(900px 500px at 108% 8%, #f0e6d0 0%, transparent 50%), var(--bg);
-    --callout-bg: linear-gradient(165deg, #eaf4f2 0%, #dcece8 100%); --callout-border: #1f7a72; --callout-text: #12332f;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
@@ -33,7 +32,6 @@
       --shadow-inset: inset 0 1px 0 rgba(255,255,255,0.05), inset 0 -1px 0 rgba(0,0,0,0.2);
       --surface-grad: linear-gradient(180deg, #1c2b33 0%, var(--surface) 60%, #121c22 100%);
       --bg-grad: radial-gradient(1100px 560px at 12% -8%, #1c2b33 0%, transparent 55%), radial-gradient(900px 500px at 108% 8%, #16232a 0%, transparent 50%), var(--bg);
-      --callout-bg: linear-gradient(165deg, #16302c 0%, #102420 100%); --callout-border: #4fb3a9; --callout-text: #d9efec;
     }
   }
   :root[data-theme="dark"] {
@@ -46,7 +44,6 @@
     --shadow-inset: inset 0 1px 0 rgba(255,255,255,0.05), inset 0 -1px 0 rgba(0,0,0,0.2);
     --surface-grad: linear-gradient(180deg, #1c2b33 0%, var(--surface) 60%, #121c22 100%);
     --bg-grad: radial-gradient(1100px 560px at 12% -8%, #1c2b33 0%, transparent 55%), radial-gradient(900px 500px at 108% 8%, #16232a 0%, transparent 50%), var(--bg);
-    --callout-bg: linear-gradient(165deg, #16302c 0%, #102420 100%); --callout-border: #4fb3a9; --callout-text: #d9efec;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
@@ -76,10 +73,10 @@
   .masthead-right { text-align: right; font-size: 12.5px; color: var(--text-dim); display: flex; flex-direction: column; gap: 3px; }
   .masthead-right .val { color: var(--text); font-weight: 600; }
 
-  .callout { background: var(--callout-bg); border: 1px solid var(--callout-border); border-left-width: 4px; border-radius: 12px; padding: 14px 18px; color: var(--callout-text); box-shadow: var(--shadow), var(--shadow-inset); }
-  .callout-head { font-weight: 750; font-size: 13.5px; margin-bottom: 6px; }
-  .callout-body { font-size: 13px; line-height: 1.6; }
-  .callout-body b { font-weight: 750; }
+  .callout { background: var(--surface-grad); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; color: var(--text); box-shadow: var(--shadow), var(--shadow-inset); }
+  .callout-head { font-weight: 750; font-size: 13.5px; margin-bottom: 6px; color: var(--text); }
+  .callout-body { font-size: 13px; line-height: 1.6; color: var(--text-dim); }
+  .callout-body b { font-weight: 750; color: var(--text); }
 
   .grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr); gap: 20px; align-items: start; }
   .grid-even { grid-template-columns: 1fr 1fr; }
@@ -183,7 +180,7 @@
   </header>
 
   <div class="callout">
-    <div class="callout-head">&#9888; Methodology note &mdash; read before citing any BuiltUp figure</div>
+    <div class="callout-head">Methodology note &mdash; read before citing any BuiltUp figure</div>
     <div class="callout-body">A pixel-level check found that spectral-index thresholds fundamentally fail to detect Gaza's dense urban fabric at Landsat's 30&nbsp;m resolution: Gaza City's own center measured NDVI=0.30 at 30&nbsp;m vs 0.06 at Sentinel-2's 10&nbsp;m for the identical coordinate &mdash; the built signal is diluted by pixel-mixing with courtyards, narrow streets, and scattered trees, not absent. <b>BuiltUp training now uses ground-truth anchor points at eight known population centers</b> (Gaza City, Jabalia, Beit Lahia, Nuseirat, Bureij, Deir al-Balah, Khan Younis, Rafah) instead of spectral thresholds, verified against a true-color side-by-side. Post-2023, BuiltUp declines while BareSoil surges and Vegetation collapses &mdash; read as <b>surface disturbance</b> (destroyed urban and agricultural land reading as bare/disturbed ground), a detected spectral pattern, not a causal claim about how it occurred.</div>
   </div>
 
@@ -315,7 +312,7 @@
   </header>
 
   <div class="callout">
-    <div class="callout-head">&#9888; Site list provenance and terminology</div>
+    <div class="callout-head">Site list provenance and terminology</div>
     <div class="callout-body">
       141 sites come from a curated OpenStreetMap extract (2026-07-02); 52 more were added from a live Overpass API cross-check on 2026-08-15, to keep the full set rather than a pre-screened subset. That fuller set includes some entries worth flagging: roughly 30 are <b>unnamed</b> OSM <code>historic=ruins</code> way-features, several tightly clustered, that pattern-match recent humanitarian conflict-damage mapping rather than antiquities &mdash; and a handful carry OSM tag <i>names</i> that are contested political characterizations of the current war (e.g. referencing "genocide," "massacre," "Nakba"). Those tag names are <b>not</b> adopted as thesis prose; any text discussion of these points should use the project's neutral terminology, independent of how a given point happens to be labeled in OpenStreetMap. Two well-documented sites missing from the original curated file were added (Monastery of Saint-Hilarion &mdash; UNESCO World Heritage since 2024, and Jabalia Byzantine Church).<br><br>
       As with the citywide series above, "BuiltUp %" in a site's buffer is a <b>detected spectral-class fraction</b>, not a validated damage assessment &mdash; a change reflects a shift in the dominant reflectance signature (rubble, clearance, vegetation loss, shadow, etc. can all contribute) and is reported here as <b>surface disturbance</b>, with causal interpretation left explicit and separate.
@@ -384,7 +381,7 @@
   </header>
 
   <div class="callout">
-    <div class="callout-head">&#9888; Why a second, independent sensor &mdash; and its limits</div>
+    <div class="callout-head">Why a second, independent sensor &mdash; and its limits</div>
     <div class="callout-body">
       Radar backscatter is physically unrelated to the optical reflectance used for the Sentinel-2/Landsat classification above, and is unaffected by cloud cover or smoke &mdash; so agreement between the two is meaningful corroboration, not circular reasoning. A pixel is flagged when its post-war backscatter falls outside the range of normal pre-war variation at &ge;3.3 standard errors (Welch's t-test, following <a href="https://github.com/oballinger/PWTT" target="_blank" rel="noopener">Ballinger et al.</a>, validated against UNOSAT's Gaza damage inventory). At the whole-AOI level, 30.2% of pixels (VV) show significant change by mid-2025, up from 9.9% in early 2024 &mdash; consistent with the optical BareSoil surge documented above.<br><br>
       Because background disturbance is so widespread across the whole AOI, the raw SAR threshold alone flags <b>185 of 193 sites</b> (250&nbsp;m buffer, &gt;25% of buffer disturbed) &mdash; too many to be discriminating on its own at this stage of the war. Combined with the optical BuiltUp-loss flag (91/193 sites), <b>89 sites are corroborated by both independent sensors</b> &mdash; this AND-combination, not either flag alone, is the meaningful evidentiary standard used here. As throughout this project: a flagged pixel/site means <b>detected surface disturbance</b>, not a validated damage or looting determination.
@@ -421,7 +418,7 @@
   </header>
 
   <div class="callout">
-    <div class="callout-head">&#9888; What this section can and cannot claim</div>
+    <div class="callout-head">What this section can and cannot claim</div>
     <div class="callout-body">
       OpenStreetMap's <code>historic=ruins</code> tag covers <b>any</b> abandoned structure, not specifically ancient antiquities &mdash; most of the "ruins" in the corroborated-89 list are former Israeli settlements evacuated in the 2005 disengagement (Kfar Darom, Netzarim, Elei Sinai, and 8 others), modern (1970s&ndash;80s) structures where "antiquities looting" doesn't apply. Filtering to genuine antiquities categories (archaeological_site, tomb, castle, named ruins) leaves <b>2 confident candidates</b>, plus 4 sites of uncertain provenance reported separately rather than asserted either way.<br><br>
       A qualitative Google Earth visual spot-check of all 7 shortlisted sites (2026-08-15, current-imagery only &mdash; Google Earth Web does not expose the historical time-slider available in the desktop Pro app) found <b>general structural rubble/destruction at every site, not the small circular/rectangular pit-and-spoil-heap pattern that is diagnostic of looting</b> in the remote-sensing literature (e.g. Lasaponara &amp; Masini 2019, <i>Remote Sensing</i> 11(20):2389). At Sentinel's 10&nbsp;m resolution, individual looting pits (typically 1&ndash;3&nbsp;m) are not resolvable at all &mdash; confirming or ruling out looting specifically would require sub-meter imagery or ground survey, neither available here. <b>This screening neither confirms nor rules out looting</b> at the flagged sites; it identifies where the detected surface disturbance and the antiquities classification coincide, for someone with access to better imagery or local knowledge to follow up on.
