@@ -1,6 +1,6 @@
 """Check each narration line with Whisper, join them with pauses, and write word timings.
 ~/cb/bin/python assemble_vo.py script.txt vo_dir work_dir   ->  work_dir/{vo.wav,timings.json,words.json,check.txt}"""
-import sys, json, re, difflib, numpy as np, soundfile as sf
+import os, sys, json, re, difflib, numpy as np, soundfile as sf
 from faster_whisper import WhisperModel
 from scipy.signal import resample_poly
 
@@ -54,6 +54,7 @@ for i, line in enumerate(LINES):
     report.append(f"{i:2d} {ratio:.2f} {dur:5.2f}s | {heard}")
     out.append(a); t += dur
     pause = .65 if line.rstrip().endswith(("...", "?", ".\"", "?\"")) else .4
+    pause *= float(os.environ.get("PAUSE", "1"))  # <1 = tighter, more energetic pacing
     if i == len(LINES) - 1: pause = .6
     out.append(np.zeros(int(pause * SR), np.float32)); t += pause
 sf.write(f"{work}/vo.wav", np.concatenate(out), SR)

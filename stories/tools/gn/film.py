@@ -15,15 +15,27 @@ CYAN, RED, YEL, WHITE, GREEN = (.35, .9, 1), (1, .2, .25), (1, .84, .25), (1, 1,
 DAY = Light(tint=(1, .97, .9)); NIGHT = Light(tint=(.42, .47, .82), amount=.62); REDL = Light(tint=(.9, .38, .42), amount=.6)
 
 # ---------------- timing helpers ----------------
-def L(i): return TIM[i]["start"]
-def LE(i): return TIM[i]["end"]
+# PART=1 / PART=2 renders one half of the story; line numbers below always use the full script's numbering
+# (0-18); 99 = Part 1's outro line, 100 = Part 2's recap hook.
+PART = int(os.environ.get("PART", "0"))
+MAP = ({**{i: i for i in range(12)}, 99: 12} if PART == 1 else
+       {100: 0, 11: 1, 12: 2, 13: 3, 14: 4, 15: 5, 16: 6, 17: 7, 18: 8} if PART == 2 else {i: i for i in range(19)})
+class Missing(Exception): pass
+def _m(i):
+    if i not in MAP: raise Missing(i)
+    return MAP[i]
+def L(i): return TIM[_m(i)]["start"]
+def LE(i): return TIM[_m(i)]["end"]
 def wt(i, word, occ=0, end=False):
-    k = 0
+    k = 0; li = _m(i)
     for w in WORDS:
-        if w["line"] == i and w["w"].lower().strip(".,?!:\"'").startswith(word.lower()):
+        if w["line"] == li and w["w"].lower().strip(".,?!:\"'").startswith(word.lower()):
             if k == occ: return w["e"] if end else w["s"]
             k += 1
-    return L(i)
+    raise Missing((i, word))
+def opt(f):
+    try: return f()
+    except Missing: return []
 def ease(x): x = max(0., min(1., x)); return x * x * (3 - 2 * x)
 def spring(t):
     if t <= 0: return 0.
@@ -400,22 +412,75 @@ def sh_outro(c, t, lt, dur):
     if t > fo:
         k = spring(t - fo); c.save(); pop_scale(c, 540, 1270, k); rr(c, 260, 1215, 560, 110, 55); ink_fill(c, RED, 9); outlined_text(c, "+ FOLLOW", 540, 1290, 64, WHITE, 8); c.restore()
 
-SHOTS = [
-    (0, sh_hook), (L(1), sh_alone), (L(2), sh_tuesday), (wt(2, "goodnight") - .05, sh_goodnight1), (L(3), sh_daniel), (L(4), sh_reset),
-    (L(5), sh_next_night), (L(6), sh_profiles), (L(8), sh_footsteps), (L(9), sh_sample), (wt(10, "he") - .05, sh_leftside),
-    (L(11), sh_section), (wt(11, "that") - .05, sh_police), (L(12), sh_flashlight), (L(13), sh_crack), (L(14), sh_attic), (L(15), sh_gone),
-    (L(16), sh_tonight), (L(17), sh_myturn), (L(18), sh_outro)]
+def sh_hook2(c, t, lt, dur):
+    cam = dolly(lt, dur, (-.6, 1.5, 2.3), (.2, 1.1, .2), (.0, 1.0, -2.2), (.45, .85, -2.17), 58)
+    eyes = ease((t - wt(100, "woman")) / .4)
+    cards = [puppet_card(SAR, (.98, 0, -2.25), dict(idle(t), eyes_glow=eyes, emo="neutral", alpha=.9 * eyes), t)] if eyes > 0 else []
+    bedroom_frame(c, cam, {"lamp": 0, "switch_on": False}, NIGHT, cards, t, RED, 1, True)
+    dark_overlay(c, .35)
+    if t > wt(100, "whispering") - .1: waveform(c, t, 240, 1250, 600, 110, RED, .8)
+PANEL = (1.76, 2.69, -.93)
+def sh_outro1(c, t, lt, dur):
+    up = ease(lt / 2.2)
+    cam = Cam(lerp3((-.4, 1.4, 1.6), (-.2, 1.3, 1.2), up), lerp3((1.0, 1.4, -.9), (1.75, 2.55, -.95), up), lerp(58, 40, up))
+    open_k = .35 * ease((t - wt(99, "sarah") + .2) / .5)
+    bedroom_frame(c, cam, {"lamp": 0, "panel_open": open_k}, NIGHT, [], t)
+    p = cam.project(PANEL); dark_overlay(c, .55, p, 520)
+    gp = cam.project((1.563 + .202 * open_k, 2.685, -.935))  # middle of the opened gap
+    if p and gp and open_k > .05:
+        p = gp
+        r = 2000 / p[2] * .03; blink = 0 if (t * 1.3) % 3 < .12 else 1
+        for dx in (-1, 1):
+            ex, ey = p[0] + dx * r * 1.3, p[1] + r * .2
+            glow(c, ex, ey, r * 4, RED, .8 * open_k / .35)
+            c.set_source_rgb(1, .25, .25); c.save(); c.translate(ex, ey); c.scale(1, max(.08, blink)); c.arc(0, 0, r * .55, 0, 7); c.restore(); c.fill()
+    cm = wt(99, "comments")
+    if t > cm:
+        k = spring(t - cm); c.save(); pop_scale(c, 540, 1060, k)
+        rr(c, 330, 960, 420, 190, 50); ink_fill(c, (1, 1, 1), 10); c.move_to(420, 1140); c.line_to(400, 1210); c.line_to(480, 1145); c.close_path(); ink_fill(c, (1, 1, 1), 10)
+        rr(c, 334, 964, 412, 175, 46); c.set_source_rgb(1, 1, 1); c.fill()
+        for j in range(3): c.set_source_rgb(*INK); c.arc(460 + j * 80, 1055, 18, 0, 7); c.fill()
+        c.restore()
+    fo = wt(99, "follow")
+    if t > fo:
+        k = spring(t - fo); c.save(); pop_scale(c, 540, 1270, k); rr(c, 260, 1215, 560, 110, 55); ink_fill(c, RED, 9); outlined_text(c, "+ FOLLOW", 540, 1290, 64, WHITE, 8); c.restore()
+    two = wt(99, "two")
+    if t > two:
+        k = spring(t - two); c.save(); pop_scale(c, 540, 640, k); rr(c, 300, 570, 480, 140, 30); ink_fill(c, YEL, 10)
+        outlined_text(c, "PART 2 >>", 540, 668, 84, WHITE, 10); c.restore()
+
+if PART == 1:
+    SHOTS = [
+        (0, sh_hook), (L(1), sh_alone), (L(2), sh_tuesday), (wt(2, "goodnight") - .05, sh_goodnight1), (L(3), sh_daniel), (L(4), sh_reset),
+        (L(5), sh_next_night), (L(6), sh_profiles), (L(8), sh_footsteps), (L(9), sh_sample), (wt(10, "he") - .05, sh_leftside),
+        (L(11), sh_section), (L(99), sh_outro1)]
+elif PART == 2:
+    SHOTS = [
+        (0, sh_hook2), (L(11), sh_section), (wt(11, "that") - .05, sh_police), (L(12), sh_flashlight), (L(13), sh_crack), (L(14), sh_attic),
+        (L(15), sh_gone), (L(16), sh_tonight), (L(17), sh_myturn), (L(18), sh_outro)]
+else:
+    SHOTS = [
+        (0, sh_hook), (L(1), sh_alone), (L(2), sh_tuesday), (wt(2, "goodnight") - .05, sh_goodnight1), (L(3), sh_daniel), (L(4), sh_reset),
+        (L(5), sh_next_night), (L(6), sh_profiles), (L(8), sh_footsteps), (L(9), sh_sample), (wt(10, "he") - .05, sh_leftside),
+        (L(11), sh_section), (wt(11, "that") - .05, sh_police), (L(12), sh_flashlight), (L(13), sh_crack), (L(14), sh_attic), (L(15), sh_gone),
+        (L(16), sh_tonight), (L(17), sh_myturn), (L(18), sh_outro)]
 CUTS = [s for s, _ in SHOTS[1:]]
 
-LABELS = [  # (time, text, colour)
-    (wt(1, "alone"), "ALONE.", WHITE), (wt(2, "goodnight"), "\"GOODNIGHT, SARAH.\"", CYAN), (wt(3, "no"), "NO SARAH.", YEL),
-    (wt(4, "glitch"), "A GLITCH?", CYAN), (wt(4, "everything"), "EVERYTHING ERASED.", GREEN),
-    (wt(5, "goodnight"), "\"GOODNIGHT, SARAH.\"", CYAN), (wt(5, "daniel") - .05, "\"GOODNIGHT, DANIEL.\"", RED),
-    (wt(6, "two"), "2 PROFILES", YEL), (wt(7, "sarah"), "SARAH.", RED), (wt(8, "footsteps"), "FOOTSTEPS.", RED), (wt(8, "neighbors"), "THE NEIGHBORS?", WHITE),
-    (wt(9, "play"), "PLAY.", CYAN), (wt(10, "whispering"), "WHISPERING...", RED), (wt(10, "left"), "LEFT SIDE.", RED), (wt(10, "attic"), "THE ATTIC.", YEL),
-    (wt(11, "don't"), "NO ATTIC?", YEL), (wt(11, "police"), "POLICE", CYAN), (wt(12, "ceiling"), "THE CEILING", WHITE), (wt(12, "painted"), "PAINTED OVER.", YEL),
-    (wt(13, "cracked"), "CRACKED.", WHITE), (wt(13, "inside"), "FROM THE INSIDE.", RED), (wt(15, "gone"), "GONE.", WHITE),
-    (wt(16, "new"), "SOMETHING NEW...", RED), (wt(17, "turn"), "\"MY TURN.\"", RED)]
+LABEL_DEFS = [  # (line, word, text, colour, offset)
+    (1, "alone", "ALONE.", WHITE, 0), (2, "goodnight", "\"GOODNIGHT, SARAH.\"", CYAN, 0), (3, "no", "NO SARAH.", YEL, 0),
+    (4, "glitch", "A GLITCH?", CYAN, 0), (4, "everything", "EVERYTHING ERASED.", GREEN, 0),
+    (5, "goodnight", "\"GOODNIGHT, SARAH.\"", CYAN, 0), (5, "daniel", "\"GOODNIGHT, DANIEL.\"", RED, -.05),
+    (6, "two", "2 PROFILES", YEL, 0), (7, "sarah", "SARAH.", RED, 0), (8, "footsteps", "FOOTSTEPS.", RED, 0), (8, "neighbors", "THE NEIGHBORS?", WHITE, 0),
+    (9, "play", "PLAY.", CYAN, 0), (10, "whispering", "WHISPERING...", RED, 0), (10, "left", "LEFT SIDE.", RED, 0), (10, "attic", "THE ATTIC.", YEL, 0),
+    (11, "don't", "NO ATTIC?", YEL, 0), (11, "police", "POLICE", CYAN, 0), (12, "ceiling", "THE CEILING", WHITE, 0), (12, "painted", "PAINTED OVER.", YEL, 0),
+    (13, "cracked", "CRACKED.", WHITE, 0), (13, "inside", "FROM THE INSIDE.", RED, 0), (15, "gone", "GONE.", WHITE, 0),
+    (16, "new", "SOMETHING NEW...", RED, 0), (17, "turn", "\"MY TURN.\"", RED, 0),
+    (99, "sarah", "WHO IS SARAH?", RED, 0), (100, "whispering", "WHISPERING...", RED, 0), (100, "attic", "MY ATTIC?", YEL, 0)]
+LABELS = []
+for _l, _w, _txt, _col, _off in LABEL_DEFS:
+    try: LABELS.append((wt(_l, _w) + _off, _txt, _col))
+    except Missing: pass
+LABELS.sort()
 
 def label_layer(c, t):
     cur = None
@@ -446,6 +511,9 @@ def title_layer(c, t):
     if t > 3.4: return
     k = spring(t - .05); out = ease((3.4 - t) / .3)
     c.save(); c.push_group()
+    if PART:
+        kk = spring(t - .25); c.save(); pop_scale(c, 540, 300, kk); rr(c, 380, 250, 320, 100, 50); ink_fill(c, YEL, 9)
+        outlined_text(c, f"PART {PART}", 540, 322, 62, WHITE, 8); c.restore()
     for j, (txt, y, col) in enumerate((("WHO IS", 470, WHITE), ("SARAH?", 640, RED))):
         c.save(); kk = spring(t - .05 - j * .15); pop_scale(c, 540, y - 50, kk)
         font(c, 170); e = c.text_extents(txt)
@@ -484,20 +552,32 @@ def write_events():
     E = []
     for ct in CUTS: E += [(ct - .22, "whoosh"), (ct - .04, "glitch")]
     E += [(ti, "pop") for ti, _, _ in LABELS]
-    E += [(.05, "drop"), (.25, "pop"), (wt(0, "goodnight") - .35, "speaker")]
-    E += [(wt(2, "turned", end=True) + .25, "click"), (wt(2, "goodnight") - .45, "speaker"), (wt(3, "daniel") - .1, "pop"), (wt(3, "there"), "pop")]
-    E += [(wt(4, "reset"), "static"), (wt(4, "everything"), "chime"), (wt(5, "goodnight") - .45, "speaker"), (wt(5, "daniel"), "drop"), (wt(5, "daniel") + .7, "heartbeat")]
-    E += [(wt(6, "opened") - .1, "tap"), (wt(6, "two"), "pop"), (wt(6, "two") + .25, "pop"), (wt(7, "sarah"), "drop"), (wt(7, "3:12"), "pop"), (L(8), "pop")]
-    E += [(wt(8, "footsteps") + k * .32, "step") for k in range(7)]
-    E += [(wt(9, "play"), "tap"), (wt(10, "attic"), "drop"), (wt(11, "attic"), "pop")]
-    E += [(wt(11, "police") + d, "thump") for d in (.1, .45, .8)]
-    E += [(L(12) + .5, "click"), (wt(12, "square"), "creak"), (wt(13, "cracked"), "crackle"), (wt(13, "inside"), "impact")]
-    E += [(L(14), "creak"), (wt(14, "blanket"), "pop"), (wt(14, "wrappers") - .3, "pop"), (wt(14, "charger"), "pop"), (wt(15, "gone"), "drop")]
-    mt = wt(17, "turn")
-    E += [(wt(16, "turned", end=True) + .2, "click"), (wt(16, "speaker") - .2, "speaker"), (mt - 1.4, "riser"), (mt, "impact"), (mt + .9, "pop"), (mt + 1.5, "thump"), (mt + 1.9, "heartbeat")]
-    E += [(wt(18, w), "pop") for w in ("stay", "leave", "comments", "follow")] + [(wt(18, "leave") - .3, "whoosh")]
-    dips = [(wt(5, "daniel") - .3, wt(5, "daniel") + 1.2, .25), (L(11), wt(11, "police"), .45), (wt(13, "inside") - .5, wt(13, "inside") + .05, .15), (L(17) - .2, mt + .1, .1)]
-    json.dump({"end": END, "sfx": sorted(E), "music_dips": dips, "whispers": [(L(10), LE(10))]}, open(f"{WORK}/events.json", "w"))
+    E += [(.05, "drop"), (.25, "pop")]
+    groups = [
+        lambda: [(wt(0, "goodnight") - .35, "speaker")],
+        lambda: [(wt(100, "speaker"), "speaker"), (wt(100, "woman"), "drop")],
+        lambda: [(wt(2, "turned", end=True) + .25, "click"), (wt(2, "goodnight") - .45, "speaker"), (wt(3, "daniel") - .1, "pop"), (wt(3, "there"), "pop")],
+        lambda: [(wt(4, "reset"), "static"), (wt(4, "everything"), "chime"), (wt(5, "goodnight") - .45, "speaker"), (wt(5, "daniel"), "drop"), (wt(5, "daniel") + .7, "heartbeat")],
+        lambda: [(wt(6, "opened") - .1, "tap"), (wt(6, "two"), "pop"), (wt(6, "two") + .25, "pop"), (wt(7, "sarah"), "drop"), (wt(7, "3:12"), "pop"), (L(8), "pop")],
+        lambda: [(wt(8, "footsteps") + k * .32, "step") for k in range(7)],
+        lambda: [(wt(9, "play"), "tap"), (wt(10, "attic"), "drop")],
+        lambda: [(wt(11, "attic"), "pop")],
+        lambda: [(wt(11, "police") + d, "thump") for d in (.1, .45, .8)],
+        lambda: [(L(12) + .5, "click"), (wt(12, "square"), "creak"), (wt(13, "cracked"), "crackle"), (wt(13, "inside"), "impact")],
+        lambda: [(L(14), "creak"), (wt(14, "blanket"), "pop"), (wt(14, "wrappers") - .3, "pop"), (wt(14, "charger"), "pop"), (wt(15, "gone"), "drop")],
+        lambda: [(wt(16, "turned", end=True) + .2, "click"), (wt(16, "speaker") - .2, "speaker"), (wt(17, "turn") - 1.4, "riser"), (wt(17, "turn"), "impact"),
+                 (wt(17, "turn") + .9, "pop"), (wt(17, "turn") + 1.5, "thump"), (wt(17, "turn") + 1.9, "heartbeat")],
+        lambda: [(wt(18, w), "pop") for w in ("stay", "leave", "comments", "follow")] + [(wt(18, "leave") - .3, "whoosh")],
+        lambda: [(wt(99, "think") - .2, "riser"), (wt(99, "sarah"), "impact"), (wt(99, "comments"), "pop"), (wt(99, "follow"), "pop"), (wt(99, "two"), "pop")],
+    ]
+    for g in groups: E += opt(g)
+    dips = []
+    for g in (lambda: [(wt(5, "daniel") - .3, wt(5, "daniel") + 1.2, .25)], lambda: [(L(11), wt(11, "police"), .45)],
+              lambda: [(wt(13, "inside") - .5, wt(13, "inside") + .05, .15)], lambda: [(L(17) - .2, wt(17, "turn") + .1, .1)],
+              lambda: [(wt(99, "sarah") - .5, wt(99, "sarah") + .05, .15)]):
+        dips += opt(g)
+    wh = opt(lambda: [(L(10), LE(10))]) + opt(lambda: [(L(100), LE(100))])
+    json.dump({"end": END, "sfx": sorted(E), "music_dips": dips, "whispers": wh}, open(f"{WORK}/events.json", "w"))
 
 def chunk(k, n_chunks=4):
     n = int(END * FPS); a, b = n * k // n_chunks, n * (k + 1) // n_chunks; out = f"{WORK}/part{k}.mp4"
