@@ -74,14 +74,24 @@ def riser(d=1.6):
     return (tone + nz) * e
 def sub_drop():
     t = T(1.5); f = 90 * np.exp(-t * 1.6) + 30; return np.sin(2 * np.pi * np.cumsum(f) / SR) * env(len(t), .01, .6) * .9
+def buzz():  # phone vibrating twice on a table
+    out = []
+    for _ in range(2):
+        t = T(.32); x = np.tanh(3 * np.sin(2 * np.pi * 165 * t)) * (1 + .5 * np.sin(2 * np.pi * 23 * t)) * env(len(t), .01, .2)
+        out += [lp(x, 2500) * .5, np.zeros(int(.12 * SR))]
+    return np.concatenate(out)
+def servo(d=1.4):  # security camera motor turning
+    t = T(d); f = 520 + 40 * np.sin(2 * np.pi * 3 * t)
+    x = np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * .2 + bp(rng.standard_normal(len(t)), 900, 3000) * .15
+    return lp(x, 4000) * np.minimum(1, t / .08) * np.minimum(1, (d - t) / .1)
 def whisper_bed(d):
     n = int(d * SR); x = bp(rng.standard_normal(n), 1800, 6500); am = .5 + .5 * np.abs(np.sin(2 * np.pi * np.linspace(0, d * 2.3, n)) * np.sin(2 * np.pi * np.linspace(0, d * .7, n)))
     return reverb(x * am * .08, 1.4, .4)[:n]
 SFX = {"whoosh": lambda: whoosh(), "glitch": glitch_sfx, "pop": pop, "click": click, "step": step, "impact": impact, "heartbeat": heartbeat,
        "static": lambda: static(.9), "chime": chime, "speaker": speaker_tone, "crackle": lambda: crackle(1.1), "riser": lambda: riser(1.4),
-       "drop": sub_drop, "thump": lambda: thump(60, .4, 1), "tap": lambda: click() * .6, "creak": lambda: creak(1.5)}
+       "drop": sub_drop, "buzz": buzz, "servo": lambda: servo(1.4), "thump": lambda: thump(60, .4, 1), "tap": lambda: click() * .6, "creak": lambda: creak(1.5)}
 PEAK_DB = {"whoosh": -19, "glitch": -21, "pop": -21, "click": -17, "step": -14, "impact": -6, "heartbeat": -10, "static": -22, "chime": -18, "speaker": -15,
-           "crackle": -15, "riser": -15, "drop": -9, "thump": -11, "tap": -22, "creak": -17}
+           "crackle": -15, "riser": -15, "drop": -9, "thump": -11, "tap": -22, "creak": -17, "buzz": -14, "servo": -20}
 
 # ---------------- score ----------------
 def note(f, d, kind="pad"):

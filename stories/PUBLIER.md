@@ -69,3 +69,49 @@ Would you stay in that house or leave tonight? Tell me in the comments 👇 and 
 
 - Si TikTok te le propose (Profil → Playlists), crée une playlist **Goodnight** avec les deux parties dans l'ordre.
 - Réponds aux premiers commentaires dans la première heure : ça aide la vidéo à être montrée à plus de monde.
+
+---
+
+# Épisode 2 : Closer
+
+À poster après Goodnight. Même règle : Part 2 environ 24 h après la Part 1.
+
+## Part 1
+
+Fichier : `stories/closer/closer_part1.mp4`
+
+**Légende :**
+
+```
+My backyard camera caught a man on my lawn at 3:12 AM... and every night he gets closer 😨 (Part 1)
+
+Night 1: by the fence. Night 2: the swing set. Night 3: the middle of the lawn, barefoot. Night 4: my porch.
+
+Where do you think he went? Tell me in the comments 👇 and follow for Part 2.
+
+#horrorstory #scarystories #creepy #horrortok #securitycamera #storytime #animation #creepypasta #part1 #scary
+```
+
+**Commentaire à épingler tout de suite :**
+
+```
+Did anyone else see the window at the end? 👀
+```
+
+## Part 2
+
+Fichier : `stories/closer/closer_part2.mp4`
+
+**Légende :**
+
+```
+He vanished from my backyard camera... then my phone said "Motion detected: living room camera" 😨 (Part 2)
+
+I don't have a living room camera.
+
+Would you look up? Tell me in the comments 👇 and follow for more stories.
+
+#horrorstory #scarystories #creepy #horrortok #securitycamera #storytime #animation #creepypasta #part2 #scary
+```
+
+**Réglages :** les mêmes que pour Goodnight (couverture sur le titre, étiquette « Contenu généré par IA », tout le monde, commentaires activés). Une fois la Part 2 en ligne, remplace le commentaire épinglé de la Part 1 par `Part 2 is up on my profile 👁️`.

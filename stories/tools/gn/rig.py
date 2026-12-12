@@ -38,6 +38,10 @@ class Puppet:
             self.skin, self.hair = (.86, .87, .9), (.06, .05, .08)
             self.shirt, self.pants, self.shoe = (.88, .87, .84), (.88, .87, .84), (.86, .87, .9)
             self.sleeve = "long"
+        elif kind == "man":  # the barefoot stranger: pale skin, dark clothes, hair over the face
+            self.skin, self.hair = (.84, .84, .87), (.07, .06, .08)
+            self.shirt, self.pants, self.shoe = (.22, .22, .26), (.15, .15, .18), None
+            self.sleeve = "long"
         self.marks = {}
 
     def draw(self, c, t, p):
@@ -47,6 +51,7 @@ class Puppet:
         if g("alpha", 1) < 1: c.push_group()
         bust = g("bust", False)
         if bust: c.rectangle(-1500, -3000, 3000, 3000 - 790); c.clip()  # only what shows above the blanket
+        if g("clip_y") is not None: c.rectangle(-1500, -3000, 3000, 3000 + g("clip_y")); c.clip()  # e.g. seated: hide below the hips
         hipy = -470
         # ---- legs (identical, mirrored) ----
         if not bust:
@@ -58,8 +63,15 @@ class Puppet:
                 ink_line(c, pts, 64, self.pants)
                 fx, fy = pts[2]
                 c.save(); c.translate(fx, fy + 6); c.scale(side, 1)
-                c.move_to(-26, -18); c.curve_to(-26, -34, 30, -34, 48, -14); c.curve_to(62, 0, 60, 16, 40, 18); c.line_to(-26, 18); c.close_path()
-                ink_fill(c, self.shoe); c.restore()
+                if self.shoe is None:  # bare foot with toes
+                    c.move_to(-22, -22); c.curve_to(-22, -34, 24, -30, 42, -10); c.curve_to(54, 4, 48, 16, 34, 16); c.line_to(-22, 16); c.close_path()
+                    ink_fill(c, self.skin)
+                    c.set_source_rgb(*INK); c.set_line_width(3.5)
+                    for tx in (18, 28, 38): c.move_to(tx, 4); c.line_to(tx + 3, 15); c.stroke()
+                else:
+                    c.move_to(-26, -18); c.curve_to(-26, -34, 30, -34, 48, -14); c.curve_to(62, 0, 60, 16, 40, 18); c.line_to(-26, 18); c.close_path()
+                    ink_fill(c, self.shoe)
+                c.restore()
             if self.kind == "sarah":  # nightgown to the ankles + bare feet
                 for side in (-1, 1):
                     c.save(); c.translate(side * 40, -4); c.scale(side, 1); c.move_to(-20, -16); c.curve_to(-20, -30, 26, -30, 40, -10); c.curve_to(48, 6, 30, 14, -20, 14); c.close_path(); ink_fill(c, self.skin); c.restore()
@@ -126,7 +138,7 @@ class Puppet:
     def _head(self, c, t, p, hy):
         g = p.get; R = 84
         lift, tilt, esc, psc, mouth = EMO[g("emo", "neutral")]
-        lx, ly = g("look", (0, 0))
+        lx, ly = g("look", (0, 0)); self.marks["eyes"] = []
         for sx in (-1, 1):
             c.arc(sx * (R - 4), hy + 8, 20, 0, 7); ink_fill(c, self.skin, 6)
         c.arc(0, hy, R, 0, 7); ink_fill(c, self.skin)
@@ -136,6 +148,12 @@ class Puppet:
         blink = (not g("blink_off")) and ((t + hash(self.kind) % 7 * .37) % 3.4) < .1
         for sx in (-1, 1):
             ex, ey = sx * 31, hy + 4
+            if self.kind == "man":  # hollow sockets; eyeshine = night-vision reflection
+                c.set_source_rgb(.1, .08, .12); c.save(); c.translate(ex, ey + 4); c.scale(1, 1.2); c.arc(0, 0, 15, 0, 7); c.restore(); c.fill()
+                sh = g("eyeshine", 0)
+                c.set_source_rgba(1, 1, 1, .5 + .5 * sh); c.arc(ex, ey + 4, 3 + 5 * sh, 0, 7); c.fill()
+                self.marks.setdefault("eyes", []).append(c.user_to_device(ex, ey + 4))
+                continue
             if g("eyes_glow"):
                 ex = ex * .55; gg = cairo.RadialGradient(ex, ey, 0, ex, ey, 46); gg.add_color_stop_rgba(0, 1, .1, .1, .9 * g("eyes_glow")); gg.add_color_stop_rgba(1, 1, .1, .1, 0)
                 c.set_source(gg); c.arc(ex, ey, 46, 0, 7); c.fill()
@@ -150,12 +168,12 @@ class Puppet:
             c.set_source_rgb(*dark(self.hair, 1) if self.kind != "sarah" else INK); c.set_line_width(7); c.set_line_cap(1)
             by = ey - 32 - lift; tl = tilt * 14 * sx
             c.move_to(ex - 16, by + tl); c.line_to(ex + 16, by - tl); c.stroke()
-        if self.kind != "sarah":
+        if self.kind not in ("sarah", "man"):
             c.set_source_rgba(1, .45, .45, .25); [c.arc(sx * 52, hy + 34, 13, 0, 7) or c.fill() for sx in (-1, 1)]
             c.set_source_rgb(*dark(self.skin, .7)); c.set_line_width(4); c.move_to(2, hy + 14); c.line_to(8, hy + 30); c.line_to(-2, hy + 32); c.stroke()
         # mouth
         my = hy + 52; c.set_source_rgb(*INK); c.set_line_width(5); c.set_line_cap(1)
-        if self.kind == "sarah" and g("eyes_glow"):
+        if (self.kind == "sarah" and g("eyes_glow")) or self.kind == "man":
             pass
         elif mouth == "smile": c.move_to(-20, my - 4); c.curve_to(-8, my + 8, 8, my + 8, 20, my - 4); c.stroke()
         elif mouth == "frown": c.move_to(-16, my + 4); c.curve_to(-6, my - 4, 6, my - 4, 16, my + 4); c.stroke()
@@ -176,6 +194,11 @@ class Puppet:
             c.move_to(-96, hy - 44); c.curve_to(-40, hy - 20, 40, hy - 20, 104, hy - 44); c.line_to(100, hy - 30); c.curve_to(40, hy - 4, -40, hy - 4, -96, hy - 30); c.close_path(); ink_fill(c, (.06, .06, .08), 5)
             c.move_to(0, hy - 104); c.line_to(16, hy - 86); c.line_to(0, hy - 64); c.line_to(-16, hy - 86); c.close_path(); ink_fill(c, (.95, .78, .25), 4)
             c.move_to(-26, hy + 40); c.curve_to(-10, hy + 30, 10, hy + 30, 26, hy + 40); c.curve_to(10, hy + 48, -10, hy + 48, -26, hy + 40); c.close_path(); c.set_source_rgb(.12, .08, .06); c.fill()
+        elif self.kind == "man":  # long greasy hair, ragged fringe down to the eyes
+            c.move_to(-98, hy + 70); c.curve_to(-112, hy - 40, -90, hy - 100, -20, hy - 104); c.curve_to(50, hy - 108, 104, hy - 70, 100, hy + 70)
+            pts = [(84, hy + 96), (74, hy + 20), (58, hy - 8), (44, hy - 30), (30, hy - 6), (16, hy - 38), (0, hy - 14), (-14, hy - 40), (-30, hy - 10), (-44, hy - 34), (-60, hy - 4), (-74, hy + 24), (-84, hy + 100)]
+            for k, (x, y) in enumerate(pts): c.line_to(x + math.sin(t * 1.7 + k) * 1.2, y)
+            c.close_path(); ink_fill(c, self.hair)
         elif self.kind == "sarah":  # two curtains of hair, face only visible through the parting
             for sx in (-1, 1):
                 c.move_to(0, hy - 96); c.curve_to(sx * 70, hy - 100, sx * 110, hy - 60, sx * 104, hy + 20)
