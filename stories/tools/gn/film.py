@@ -422,7 +422,7 @@ def sh_hook2(c, t, lt, dur):
 PANEL = (1.76, 2.69, -.93)
 def sh_outro1(c, t, lt, dur):
     up = ease(lt / 2.2)
-    cam = Cam(lerp3((-.4, 1.4, 1.6), (-.2, 1.3, 1.2), up), lerp3((1.0, 1.4, -.9), (1.75, 2.55, -.95), up), lerp(58, 40, up))
+    cam = Cam(lerp3((-.4, 1.4, 1.6), (-.2, 1.3, 1.2), up), lerp3((1.0, 1.4, -.9), (1.75, 2.42, -.95), up), lerp(58, 30, up))
     open_k = .35 * ease((t - wt(99, "sarah") + .2) / .5)
     bedroom_frame(c, cam, {"lamp": 0, "panel_open": open_k}, NIGHT, [], t)
     p = cam.project(PANEL); dark_overlay(c, .55, p, 520)
@@ -446,8 +446,8 @@ def sh_outro1(c, t, lt, dur):
         k = spring(t - fo); c.save(); pop_scale(c, 540, 1270, k); rr(c, 260, 1215, 560, 110, 55); ink_fill(c, RED, 9); outlined_text(c, "+ FOLLOW", 540, 1290, 64, WHITE, 8); c.restore()
     two = wt(99, "two")
     if t > two:
-        k = spring(t - two); c.save(); pop_scale(c, 540, 640, k); rr(c, 300, 570, 480, 140, 30); ink_fill(c, YEL, 10)
-        outlined_text(c, "PART 2 >>", 540, 668, 84, WHITE, 10); c.restore()
+        k = spring(t - two); c.save(); pop_scale(c, 540, 440, k); rr(c, 300, 370, 480, 140, 30); ink_fill(c, YEL, 10)
+        outlined_text(c, "PART 2 >>", 540, 468, 84, WHITE, 10); c.restore()
 
 if PART == 1:
     SHOTS = [
@@ -512,8 +512,8 @@ def title_layer(c, t):
     k = spring(t - .05); out = ease((3.4 - t) / .3)
     c.save(); c.push_group()
     if PART:
-        kk = spring(t - .25); c.save(); pop_scale(c, 540, 300, kk); rr(c, 380, 250, 320, 100, 50); ink_fill(c, YEL, 9)
-        outlined_text(c, f"PART {PART}", 540, 322, 62, WHITE, 8); c.restore()
+        kk = spring(t - .25); c.save(); pop_scale(c, 540, 235, kk); rr(c, 380, 185, 320, 100, 50); ink_fill(c, YEL, 9)
+        outlined_text(c, f"PART {PART}", 540, 257, 62, WHITE, 8); c.restore()
     for j, (txt, y, col) in enumerate((("WHO IS", 470, WHITE), ("SARAH?", 640, RED))):
         c.save(); kk = spring(t - .05 - j * .15); pop_scale(c, 540, y - 50, kk)
         font(c, 170); e = c.text_extents(txt)
