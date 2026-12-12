@@ -17,3 +17,9 @@ Pipeline (all free and run locally):
 6. Mux with loudness normalised to -14 LUFS.
 
 `caption.txt` holds the TikTok caption.
+
+## Two-part version (voice: Qwen3-TTS "aiden")
+- `part1.txt` / `part2.txt`: the story split in two (Part 1 ends on the cliffhanger, Part 2 opens with a recap hook).
+- Narration: `HF_HUB_DISABLE_XET=1 ~/qw/bin/python ../tools/qw_lines.py partN.txt WORK/vo aiden 1`, then `PAUSE=0.7 ~/cb/bin/python ../tools/gn/assemble_vo.py partN.txt WORK/vo WORK`.
+- Animation and sound: `PART=N python3 ../tools/gn/film.py WORK` (also `preview all ...` and `events`), then `audio.py WORK`.
+- Outputs: `goodnight_part1.mp4` (56 s), `goodnight_part2.mp4` (43 s); captions in `caption_part1.txt` / `caption_part2.txt`.
